@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ကျောင်းသား/မိဘ Chat System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pyidaungsu', 'Noto Sans Myanmar', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2e4a76 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .login-section, .chat-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .login-section.active, .chat-section.active {
+            display: block;
+        }
+        
+        .user-type {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .user-btn {
+            padding: 20px 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .user-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .user-btn.active {
+            border-color: #4a6fa5;
+            background: #f0f7ff;
+        }
+        
+        .user-btn i {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 10px;
+            color: #4a6fa5;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #4a6fa5;
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2e4a76 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .chat-container {
+            display: flex;
+            height: 500px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #f8f9fa;
+            border-right: 2px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .user-info {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .user-info .role {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .contacts {
+            margin-top: 20px;
+        }
+        
+        .contact-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .contact-item:hover {
+            background: #f0f7ff;
+        }
+        
+        .contact-item.active {
+            background: #e3f2fd;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            clear: both;
+        }
+        
+        .message.sent {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2e4a76 100%);
+            color: white;
+            float: right;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.received {
+            background: white;
+            color: #333;
+            float: left;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .message-input-area {
+            padding: 20px;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            height: 60px;
+        }
+        
+        .message-input:focus {
+            border-color: #4a6fa5;
+            outline: none;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2e4a76 100%);
+            color: white;
+            border: none;
+            width: 60px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #4caf50;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: 600px;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 200px;
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+        
+        .typing-indicator {
+            padding: 10px;
+            font-style: italic;
+            color: #666;
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-comments"></i> ကျောင်းသား/မိဘ Chat System</h1>
+            <div class="subtitle">လုံခြုံပြီး အခမဲ့အသုံးပြုနိုင်သော ဆက်သွယ်ရေးစနစ်</div>
+        </div>
+        
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section active">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">အကောင့်ဝင်ရန်</h2>
+            
+            <div class="user-type">
+                <div class="user-btn active" onclick="selectUserType('student')">
+                    <i class="fas fa-user-graduate"></i>
+                    <div>ကျောင်းသား</div>
+                </div>
+                <div class="user-btn" onclick="selectUserType('parent')">
+                    <i class="fas fa-users"></i>
+                    <div>မိဘ</div>
+                </div>
+                <div class="user-btn" onclick="selectUserType('teacher')">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <divဆရာ/များ</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> အသုံးပြုသူအမည်</label>
+                <input type="text" id="username" placeholder="ဥပမာ - student_001">
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> လျှို့ဝှက်နံပါတ်</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            
+            <div class="form-group">
+                <button class="btn" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> အကောင့်ဝင်မည်
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; color: #666; font-size: 14px;">
+                <p>စမ်းသပ်အသုံးပြုရန်:<br>
+                ကျောင်းသား: student_001 / password123<br>
+                မိဘ: parent_001 / parent456<br>
+                ဆရာ/မ: teacher_001 / teacher789</p>
+            </div>
+        </div>
+        
+        <!-- Chat Section -->
+        <div id="chatSection" class="chat-section">
+            <div class="chat-container">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="user-info">
+                        <h3 id="currentUserName"></h3>
+                        <div class="role" id="currentUserRole"></div>
+                    </div>
+                    
+                    <h4><i class="fas fa-users"></i> ဆက်သွယ်ရန်</h4>
+                    <div class="contacts" id="contactsList">
+                        <!-- Contacts will be loaded here -->
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="logout()" style="margin-top: 20px;">
+                        <i class="fas fa-sign-out-alt"></i> အကောင့်ထွက်မည်
+                    </button>
+                </div>
+                
+                <!-- Chat Area -->
+                <div class="chat-area">
+                    <div class="chat-header">
+                        <div>
+                            <h3 id="chatWithName">ဆက်သွယ်ရန်ရွေးချယ်ပါ</h3>
+                            <div class="typing-indicator" id="typingIndicator">စာရိုက်နေသည်...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="messages-container" id="messagesContainer">
+                        <!-- Messages will be loaded here -->
+                        <div style="text-align: center; color: #999; padding: 50px;">
+                            <i class="fas fa-comments fa-3x"></i>
+                            <p style="margin-top: 20px;">စတင်ဆက်သွယ်ရန် ဘေးဘက်မှ ပုဂ္ဂိုလ်ကို ရွေးချယ်ပါ</p>
+                        </div>
+                    </div>
+                    
+                    <div class="message-input-area">
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="မက်ဆေ့ဂျာရိုက်ထည့်ပါ..."
+                            rows="1"
+                            onkeypress="handleKeyPress(event)"
+                        ></textarea>
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+    API_URL: 'https://script.google.com/macros/s/AKfycbw3XSwnexSzEsBFKhVVVQL3jornkm2bA16L_mAU3t37-U9_ChIQDBrgK9Vgp-CyaaMRrQ/exec',
+    API_KEY: 'SCHOOL_CHAT_2024_SECRET_KEY',
+    // ... rest of config
+};
+
+        // User management
+        const USERS = {
+            student_001: { name: 'မြင့်မြင့်အောင်', role: 'ကျောင်းသား' },
+            parent_001: { name: 'ဦးတင်မောင်', role: 'မိဘ' },
+            teacher_001: { name: 'ဒေါ်ခင်ခင်ဝင်း', role: 'ဆရာမ' }
+        };
+
+        // Select user type
+        function selectUserType(type) {
+            document.querySelectorAll('.user-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.user-btn').classList.add('active');
+            
+            // Auto-fill credentials for testing
+            if (type === 'student') {
+                document.getElementById('username').value = 'student_001';
+                document.getElementById('password').value = 'password123';
+            } else if (type === 'parent') {
+                document.getElementById('username').value = 'parent_001';
+                document.getElementById('password').value = 'parent456';
+            } else if (type === 'teacher') {
+                document.getElementById('username').value = 'teacher_001';
+                document.getElementById('password').value = 'teacher789';
+            }
+        }
+
+        // Login function
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showNotification('ကျေးဇူးပြု၍ အသုံးပြုသူအမည်နှင့် လျှို့ဝှက်နံပါတ် ထည့်သွင်းပါ', 'error');
+                return;
+            }
+            
+            try {
+                // For testing without backend
+                if (USERS[username]) {
+                    CONFIG.currentUser = {
+                        username: username,
+                        role: USERS[username].role,
+                        name: USERS[username].name
+                    };
+                    
+                    // Show chat section
+                    document.getElementById('loginSection').classList.remove('active');
+                    document.getElementById('chatSection').classList.add('active');
+                    
+                    // Update UI
+                    document.getElementById('currentUserName').textContent = CONFIG.currentUser.name;
+                    document.getElementById('currentUserRole').textContent = CONFIG.currentUser.role;
+                    
+                    // Load contacts
+                    loadContacts();
+                    
+                    // Start polling for messages
+                    startPolling();
+                    
+                    showNotification('အကောင့်ဝင်ရောက်မှု အောင်မြင်ပါသည်', 'success');
+                    return;
+                }
+                
+                // If you have backend API URL
+                if (CONFIG.API_URL) {
+                    const response = await fetch(`${CONFIG.API_URL}?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&apiKey=${CONFIG.API_KEY}`);
+                    const data = await response.json();
+                    
+                    if (data.user) {
+                        CONFIG.currentUser = {
+                            username: data.user,
+                            role: data.role,
+                            name: USERS[data.user]?.name || data.user
+                        };
+                        
+                        // Show chat section
+                        document.getElementById('loginSection').classList.remove('active');
+                        document.getElementById('chatSection').classList.add('active');
+                        
+                        // Update UI
+                        document.getElementById('currentUserName').textContent = CONFIG.currentUser.name;
+                        document.getElementById('currentUserRole').textContent = CONFIG.currentUser.role;
+                        
+                        // Load contacts and messages
+                        loadContacts();
+                        loadMessages();
+                        
+                        // Start polling for messages
+                        startPolling();
+                        
+                        showNotification('အကောင့်ဝင်ရောက်မှု အောင်မြင်ပါသည်', 'success');
+                    } else {
+                        showNotification('အကောင့်ဝင်ရာတွင် အမှားတစ်ခုဖြစ်နေပါသည်', 'error');
+                    }
+                } else {
+                    showNotification('Backend URL ထည့်သွင်းရန် လိုအပ်ပါသည်', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification('ဆာဗာချိတ်ဆက်ရာတွင် အမှားတစ်ခုဖြစ်နေပါသည်', 'error');
+            }
+        }
+
+        // Load contacts
+        function loadContacts() {
+            const contactsList = document.getElementById('contactsList');
+            contactsList.innerHTML = '';
+            
+            // Add all other users as contacts
+            Object.entries(USERS).forEach(([userId, userInfo]) => {
+                if (userId !== CONFIG.currentUser.username) {
+                    const contactDiv = document.createElement('div');
+                    contactDiv.className = 'contact-item';
+                    contactDiv.innerHTML = `
+                        <strong>${userInfo.name}</strong>
+                        <div style="font-size: 12px; color: #666;">${userInfo.role}</div>
+                    `;
+                    contactDiv.onclick = () => selectRecipient(userId, userInfo.name);
+                    contactsList.appendChild(contactDiv);
+                }
+            });
+        }
+
+        // Select recipient
+        function selectRecipient(userId, userName) {
+            CONFIG.currentRecipient = userId;
+            
+            // Update UI
+            document.getElementById('chatWithName').textContent = userName;
+            
+            // Highlight selected contact
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.contact-item').classList.add('active');
+            
+            // Load messages with this recipient
+            loadMessages();
+        }
+
+        // Send message
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message) {
+                showNotification('ကျေးဇူးပြု၍ မက်ဆေ့ဂျာထည့်သွင်းပါ', 'warning');
+                return;
+            }
+            
+            if (!CONFIG.currentRecipient) {
+                showNotification('ကျေးဇူးပြု၍ ဆက်သွယ်ရန်ရွေးချယ်ပါ', 'warning');
+                return;
+            }
+            
+            // Display message immediately
+            displayMessage(message, 'sent');
+            messageInput.value = '';
+            
+            try {
+                if (CONFIG.API_URL) {
+                    // Send to backend
+                    const response = await fetch(CONFIG.API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-API-Key': CONFIG.API_KEY
+                        },
+                        body: JSON.stringify({
+                            username: CONFIG.currentUser.username,
+                            message: message,
+                            recipient: CONFIG.currentRecipient
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    if (!data.success) {
+                        showNotification('မက်ဆေ့ဂျာပို့ရာတွင် အမှားတစ်ခုဖြစ်နေပါသည်', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Send message error:', error);
+                // Continue anyway for demo
+            }
+        }
+
+        // Load messages
+        async function loadMessages() {
+            if (!CONFIG.currentRecipient) return;
+            
+            try {
+                if (CONFIG.API_URL) {
+                    const response = await fetch(`${CONFIG.API_URL}?username=${encodeURIComponent(CONFIG.currentUser.username)}&apiKey=${CONFIG.API_KEY}`);
+                    const data = await response.json();
+                    
+                    if (data.messages) {
+                        displayMessages(data.messages);
+                    }
+                } else {
+                    // Demo messages
+                    const demoMessages = [
+                        {
+                            senderId: CONFIG.currentUser.username,
+                            message: 'မင်္ဂလာပါ! ဒီမှာ စမ်းသပ်မက်ဆေ့ဂျာပါ။',
+                            timestamp: new Date().toISOString(),
+                            isRead: true
+                        },
+                        {
+                            senderId: CONFIG.currentRecipient,
+                            message: 'မင်္ဂလာပါ! ကြိုဆိုပါတယ်။ ဘယ်လိုကူညီနိုင်မလဲ?',
+                            timestamp: new Date(Date.now() - 300000).toISOString(),
+                            isRead: true
+                        }
+                    ];
+                    displayMessages(demoMessages);
+                }
+            } catch (error) {
+                console.error('Load messages error:', error);
+            }
+        }
+
+        // Display messages
+        function displayMessages(messages) {
+            const container = document.getElementById('messagesContainer');
+            
+            // Filter messages for current conversation
+            const conversationMessages = messages.filter(msg => 
+                (msg.senderId === CONFIG.currentUser.username && msg.recipientId === CONFIG.currentRecipient) ||
+                (msg.senderId === CONFIG.currentRecipient && msg.recipientId === CONFIG.currentUser.username)
+            );
+            
+            // Sort by timestamp
+            conversationMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            if (conversationMessages.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: #999; padding: 50px;">
+                        <i class="fas fa-comments fa-3x"></i>
+                        <p style="margin-top: 20px;">မက်ဆေ့ဂျာ မရှိသေးပါ။ စတင်စကားပြောပါ။</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = conversationMessages.map(msg => {
+                const isSent = msg.senderId === CONFIG.currentUser.username;
+                const time = new Date(msg.timestamp).toLocaleTimeString('my-MM', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                return `
+                    <div class="message ${isSent ? 'sent' : 'received'}">
+                        <div>${msg.message}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Display single message
+        function displayMessage(message, type) {
+            const container = document.getElementById('messagesContainer');
+            
+            // Remove placeholder if exists
+            if (container.innerHTML.includes('စတင်ဆက်သွယ်ရန်')) {
+                container.innerHTML = '';
+            }
+            
+            const time = new Date().toLocaleTimeString('my-MM', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div>${message}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Start polling for new messages
+        function startPolling() {
+            if (CONFIG.messageInterval) {
+                clearInterval(CONFIG.messageInterval);
+            }
+            
+            CONFIG.messageInterval = setInterval(() => {
+                if (CONFIG.currentRecipient) {
+                    loadMessages();
+                }
+            }, CONFIG.POLL_INTERVAL);
+        }
+
+        // Handle Enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Logout
+        function logout() {
+            CONFIG.currentUser = null;
+            CONFIG.currentRecipient = null;
+            
+            if (CONFIG.messageInterval) {
+                clearInterval(CONFIG.messageInterval);
+            }
+            
+            // Reset form
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            // Show login section
+            document.getElementById('loginSection').classList.add('active');
+            document.getElementById('chatSection').classList.remove('active');
+            
+            showNotification('အကောင့်မှ ထွက်ခွာပြီးပါပြီ', 'info');
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'error' ? '#f44336' : 
+                                           type === 'warning' ? '#ff9800' : 
+                                           type === 'info' ? '#2196f3' : '#4caf50';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Auto-resize textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Initialize demo
+        window.onload = function() {
+            // You can set your Apps Script URL here
+            // CONFIG.API_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
+            
+            // Demo mode message
+            if (!CONFIG.API_URL) {
+                setTimeout(() => {
+                    showNotification('Demo Mode တွင် အသုံးပြုနေပါသည်။ Backend URL ထည့်သွင်းပါက အပြည့်အစုံအသုံးပြုနိုင်ပါမည်။', 'info');
+                }, 1000);
+            }
+        };
+    </script>
+</body>
+</html>
